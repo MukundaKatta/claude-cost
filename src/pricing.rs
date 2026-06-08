@@ -48,12 +48,39 @@ pub const DEFAULT_PRICING_TABLE: &[(&str, Pricing)] = &[
         },
     ),
     (
+        "claude-sonnet-4-6",
+        Pricing {
+            input_per_mtok: 3.0,
+            output_per_mtok: 15.0,
+            cache_read_per_mtok: 0.3,
+            cache_write_per_mtok: 3.75,
+        },
+    ),
+    (
+        "claude-opus-4-8",
+        Pricing {
+            input_per_mtok: 5.0,
+            output_per_mtok: 25.0,
+            cache_read_per_mtok: 0.5,
+            cache_write_per_mtok: 6.25,
+        },
+    ),
+    (
         "claude-opus-4-7",
         Pricing {
-            input_per_mtok: 15.0,
-            output_per_mtok: 75.0,
-            cache_read_per_mtok: 1.5,
-            cache_write_per_mtok: 18.75,
+            input_per_mtok: 5.0,
+            output_per_mtok: 25.0,
+            cache_read_per_mtok: 0.5,
+            cache_write_per_mtok: 6.25,
+        },
+    ),
+    (
+        "claude-opus-4-6",
+        Pricing {
+            input_per_mtok: 5.0,
+            output_per_mtok: 25.0,
+            cache_read_per_mtok: 0.5,
+            cache_write_per_mtok: 6.25,
         },
     ),
     (
@@ -128,11 +155,14 @@ mod tests {
     }
 
     #[test]
-    fn opus_pricing_is_5x_sonnet() {
-        let s = default_pricing("claude-sonnet-4-5").unwrap();
+    fn opus_4_7_pricing_is_five_and_twenty_five() {
+        // Claude Opus 4.x is $5/1M input, $25/1M output, with cache-read at
+        // 10% of input and cache-write at 1.25x input.
         let o = default_pricing("claude-opus-4-7").unwrap();
-        assert_eq!(o.input_per_mtok / s.input_per_mtok, 5.0);
-        assert_eq!(o.output_per_mtok / s.output_per_mtok, 5.0);
+        assert_eq!(o.input_per_mtok, 5.0);
+        assert_eq!(o.output_per_mtok, 25.0);
+        assert_eq!(o.cache_read_per_mtok, 0.5);
+        assert_eq!(o.cache_write_per_mtok, 6.25);
     }
 
     #[test]
@@ -144,6 +174,21 @@ mod tests {
     fn lookup_via_inference_profile() {
         assert!(default_pricing("us.anthropic.claude-haiku-4-5").is_some());
         assert!(default_pricing("eu.anthropic.claude-opus-4-7-v1:0").is_some());
+    }
+
+    #[test]
+    fn current_flagship_models_are_present() {
+        // The current Opus (4.8/4.6) and Sonnet 4.6 IDs must resolve.
+        let opus_4_8 = default_pricing("claude-opus-4-8").unwrap();
+        assert_eq!(opus_4_8.input_per_mtok, 5.0);
+        assert_eq!(opus_4_8.output_per_mtok, 25.0);
+
+        let opus_4_6 = default_pricing("claude-opus-4-6").unwrap();
+        assert_eq!(opus_4_6.input_per_mtok, 5.0);
+
+        let sonnet_4_6 = default_pricing("claude-sonnet-4-6").unwrap();
+        assert_eq!(sonnet_4_6.input_per_mtok, 3.0);
+        assert_eq!(sonnet_4_6.output_per_mtok, 15.0);
     }
 
     #[test]
